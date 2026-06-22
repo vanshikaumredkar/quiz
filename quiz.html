@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Quiz Application</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#6a11cb,#2575fc);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+}
+
+.quiz-container{
+    background:white;
+    width:90%;
+    max-width:600px;
+    padding:30px;
+    border-radius:15px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+
+h1{
+    text-align:center;
+    color:#333;
+    margin-bottom:20px;
+}
+
+#question{
+    font-size:22px;
+    margin-bottom:20px;
+    color:#222;
+}
+
+.btn{
+    width:100%;
+    padding:12px;
+    margin:8px 0;
+    border:none;
+    border-radius:8px;
+    background:#f1f1f1;
+    cursor:pointer;
+    font-size:16px;
+    transition:0.3s;
+}
+
+.btn:hover{
+    background:#2575fc;
+    color:white;
+}
+
+.correct{
+    background:green !important;
+    color:white;
+}
+
+.wrong{
+    background:red !important;
+    color:white;
+}
+
+#next-btn{
+    margin-top:15px;
+    background:#2575fc;
+    color:white;
+    display:none;
+}
+
+#next-btn:hover{
+    background:#1a5edb;
+}
+
+#score-box{
+    text-align:center;
+    display:none;
+}
+
+#score-box h2{
+    color:#2575fc;
+    margin-bottom:15px;
+}
+
+.restart-btn{
+    background:#28a745;
+    color:white;
+}
+</style>
+
+</head>
+<body>
+
+<div class="quiz-container">
+
+    <h1>📝 Interactive Quiz App</h1>
+
+    <div id="quiz-box">
+        <h2 id="question">Question Here</h2>
+
+        <div id="answer-buttons"></div>
+
+        <button id="next-btn">Next Question</button>
+    </div>
+
+    <div id="score-box">
+        <h2 id="score"></h2>
+        <button class="btn restart-btn" onclick="location.reload()">
+            Restart Quiz
+        </button>
+    </div>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+question:"HTML ka full form kya hai?",
+answers:[
+{text:"Hyper Text Markup Language",correct:true},
+{text:"High Text Machine Language",correct:false},
+{text:"Hyper Transfer Markup Language",correct:false},
+{text:"Home Tool Markup Language",correct:false}
+]
+},
+
+{
+question:"CSS kis liye use hota hai?",
+answers:[
+{text:"Programming",correct:false},
+{text:"Styling Web Pages",correct:true},
+{text:"Database",correct:false},
+{text:"Server",correct:false}
+]
+},
+
+{
+question:"JavaScript kya hai?",
+answers:[
+{text:"Database",correct:false},
+{text:"Programming Language",correct:true},
+{text:"Operating System",correct:false},
+{text:"Compiler",correct:false}
+]
+},
+
+{
+question:"India ki Capital kya hai?",
+answers:[
+{text:"Mumbai",correct:false},
+{text:"Nagpur",correct:false},
+{text:"New Delhi",correct:true},
+{text:"Pune",correct:false}
+]
+},
+
+{
+question:"2 + 5 = ?",
+answers:[
+{text:"6",correct:false},
+{text:"7",correct:true},
+{text:"8",correct:false},
+{text:"9",correct:false}
+]
+}
+
+];
+
+const questionElement = document.getElementById("question");
+const answerButtons = document.getElementById("answer-buttons");
+const nextButton = document.getElementById("next-btn");
+
+let currentQuestionIndex = 0;
+let score = 0;
+
+function startQuiz(){
+    currentQuestionIndex = 0;
+    score = 0;
+    showQuestion();
+}
+
+function showQuestion(){
+
+    resetState();
+
+    let currentQuestion = questions[currentQuestionIndex];
+
+    questionElement.innerHTML =
+    (currentQuestionIndex+1)+". "+currentQuestion.question;
+
+    currentQuestion.answers.forEach(answer=>{
+
+        const button = document.createElement("button");
+
+        button.innerHTML = answer.text;
+        button.classList.add("btn");
+
+        if(answer.correct){
+            button.dataset.correct = answer.correct;
+        }
+
+        button.addEventListener("click",selectAnswer);
+
+        answerButtons.appendChild(button);
+
+    });
+}
+
+function resetState(){
+
+    nextButton.style.display = "none";
+
+    while(answerButtons.firstChild){
+        answerButtons.removeChild(answerButtons.firstChild);
+    }
+}
+
+function selectAnswer(e){
+
+    const selectedBtn = e.target;
+    const correct =
+    selectedBtn.dataset.correct === "true";
+
+    if(correct){
+        selectedBtn.classList.add("correct");
+        score++;
+    }else{
+        selectedBtn.classList.add("wrong");
+    }
+
+    Array.from(answerButtons.children).forEach(button=>{
+
+        if(button.dataset.correct==="true"){
+            button.classList.add("correct");
+        }
+
+        button.disabled = true;
+
+    });
+
+    nextButton.style.display = "block";
+}
+
+function showScore(){
+
+    document.getElementById("quiz-box").style.display="none";
+    document.getElementById("score-box").style.display="block";
+
+    document.getElementById("score").innerHTML =
+    `🎉 Your Score: ${score} / ${questions.length}`;
+}
+
+nextButton.addEventListener("click",()=>{
+
+    currentQuestionIndex++;
+
+    if(currentQuestionIndex < questions.length){
+        showQuestion();
+    }else{
+        showScore();
+    }
+
+});
+
+startQuiz();
+
+</script>
+
+</body>
+</html>
